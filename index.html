@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>The Renovation Reality Check – Deal Calculator</title>
+<meta name="description" content="Free UK renovation and flip deal calculator: stamp duty, bridging costs, profit before tax, break-even and maximum offer price. Runs in your browser; nothing is collected.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0b0b%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2214%22 text-anchor=%22middle%22 fill=%22%23c9a24b%22 font-family=%22Arial%22 font-weight=%22bold%22%3E£%3C/text%3E%3C/svg%3E">
+<style>
+:root { --bg:#0b0b0b; --panel:#151515; --line:#2a2a2a; --gold:#c9a24b; --gold2:#e6c878; --text:#f2f2f2; --mute:#a3a3a3; --red:#ff5a5a; --green:#5fd08a; }
+* { box-sizing: border-box; }
+html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+a { color:var(--gold2); }
+.top { padding:24px 18px 10px; border-bottom:1px solid var(--gold); text-align:center; }
+.brand { letter-spacing:.25em; font-size:.8rem; color:var(--gold); font-weight:700; }
+.brand span { color:var(--text); font-weight:400; }
+h1 { margin:.35em 0 .2em; font-size:1.5rem; color:var(--gold2); font-weight:600; }
+.sub { margin:0; color:var(--mute); font-size:.92rem; }
+.wrap { max-width:1100px; margin:0 auto; padding:14px; display:grid; gap:16px; }
+fieldset { border:1px solid var(--line); border-radius:12px; margin:0 0 12px; padding:10px 14px 4px; background:var(--panel); }
+legend { color:var(--gold); padding:0 6px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; font-size:.8rem; }
+label { display:block; margin:0 0 12px; font-size:.92rem; color:var(--mute); }
+label small { display:block; font-size:.78rem; }
+input[type=number], select { display:block; width:100%; margin-top:4px; padding:11px 12px; font-size:16px; background:#0e0e0e; color:var(--text); border:1px solid #333; border-radius:8px; }
+input:focus, select:focus { outline:2px solid var(--gold); border-color:var(--gold); }
+.money, .pct { position:relative; display:block; }
+.money input { padding-left:26px; } .money::before { content:"£"; position:absolute; left:11px; top:15px; color:var(--gold); }
+.pct input { padding-right:28px; } .pct::after { content:"%"; position:absolute; right:12px; top:15px; color:var(--gold); }
+.check { display:flex; gap:8px; align-items:center; } .check input { width:18px; height:18px; accent-color:var(--gold); }
+.seg { display:flex; gap:8px; margin-bottom:12px; }
+.seg label { flex:1; margin:0; text-align:center; padding:10px; border:1px solid #333; border-radius:8px; color:var(--text); cursor:pointer; }
+.seg input { accent-color:var(--gold); }
+.seg label:has(input:checked) { border-color:var(--gold); background:#1f1a0e; }
+.results { align-self:start; }
+.hero { background:linear-gradient(135deg,#1b1708,#0f0f0f); border:1px solid var(--gold); border-radius:14px; padding:16px; text-align:center; }
+.hero .k { color:var(--gold); text-transform:uppercase; letter-spacing:.12em; font-size:.8rem; }
+.hero .v { font-size:2.3rem; font-weight:700; color:var(--green); }
+.hero.loss { border-color:var(--red); background:linear-gradient(135deg,#2a0d0d,#0f0f0f); }
+.hero.loss .v, .hero.loss .k { color:var(--red); }
+.hero .sm { color:var(--mute); }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; }
+.card.wide { grid-column:1 / -1; }
+.card .k { color:var(--mute); font-size:.8rem; } .card .v { font-size:1.25rem; font-weight:600; margin-top:2px; }
+.gold { color:var(--gold2); }
+.warn { color:#ffcf70; padding-left:18px; font-size:.88rem; }
+h2 { color:var(--gold); font-size:1rem; text-transform:uppercase; letter-spacing:.08em; margin:20px 0 8px; }
+table { width:100%; border-collapse:collapse; font-size:.9rem; background:var(--panel); border-radius:12px; overflow:hidden; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; }
+thead th { color:var(--gold); font-weight:600; } tfoot th { color:var(--gold2); }
+.r { text-align:right; font-variant-numeric:tabular-nums; } .when { color:var(--mute); font-size:.8rem; }
+.tax { margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+.tax summary { color:var(--gold); cursor:pointer; font-weight:600; } .tax p { color:var(--mute); font-size:.9rem; }
+.disclaimer { color:var(--mute); font-size:.82rem; margin-top:16px; }
+.cta { font-size:.9rem; } .cta a { color:var(--gold); }
+footer { text-align:center; color:#666; font-size:.78rem; padding:20px; border-top:1px solid var(--line); }
+.mini { position:fixed; left:0; right:0; bottom:0; display:flex; gap:10px; align-items:center; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:#111; border-top:2px solid var(--gold); color:var(--gold); text-decoration:none; font-size:.9rem; z-index:5; }
+.mini b { color:var(--green); font-size:1.2rem; } .mini.loss { border-top-color:var(--red); color:var(--red); } .mini.loss b { color:var(--red); }
+.mini .go { margin-left:auto; color:var(--mute); }
+body { padding-bottom:64px; }
+@media (min-width: 900px) {
+  .mini { display:none; } body { padding-bottom:0; }
+  .wrap { grid-template-columns: 1fr 1.1fr; padding:24px; }
+  .results { position:sticky; top:16px; }
+  h1 { font-size:2rem; }
+}
+
+#breakdown td { border-bottom:1px solid var(--line); }
+#breakdown tr.head td { color:var(--gold2); font-weight:600; padding-top:10px; }
+#breakdown tr.sub td { color:var(--mute); font-size:.84rem; padding:4px 10px 4px 22px; border-bottom:none; }
+#breakdown tr.sub td.r { padding-right:10px; }
+#breakdown tr.total td { font-weight:700; font-size:1.05rem; color:var(--green); border-top:2px solid var(--gold); }
+#breakdown tr.total.loss td { color:var(--red); }
+button.link { margin-top:10px; background:none; border:1px solid var(--gold); color:var(--gold); padding:9px 12px; border-radius:8px; font-size:.88rem; cursor:pointer; width:100%; }
+[hidden] { display:none !important; }
+.card .k small{font-size:.7rem}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">THE RENOVATION <span>REALITY CHECK</span></div>
+  <h1>Deal Calculator</h1>
+  <p class="sub">Free UK renovation &amp; flip calculator. See what a deal really costs before you offer. Nothing you type leaves your device.</p>
+</header>
+
+<main class="wrap">
+  <form id="f" class="inputs" autocomplete="off" onsubmit="return false">
+    <fieldset>
+      <legend>The purchase</legend>
+      <label>Purchase price <span class="money"><input id="purchasePrice" type="number" inputmode="decimal" min="0" step="500" value="262000"></span></label>
+      <label>Buyer type
+        <select id="buyerType">
+          <option value="additional" selected>Investor / additional property (+5% surcharge)</option>
+          <option value="company">Company (+5% surcharge)</option>
+          <option value="main">Main home (only property)</option>
+          <option value="ftb">First-time buyer</option>
+        </select>
+      </label>
+      <label>Legal fees &amp; survey (purchase) <span class="money"><input id="purchaseLegal" type="number" inputmode="decimal" min="0" value="2500"></span></label>
+      <label>Auction / buyer's fees <small>0 if not bought at auction. Check the legal pack for extra fees.</small> <span class="money"><input id="buyFee" type="number" inputmode="decimal" min="0" value="1800"></span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>The works</legend>
+      <label>Renovation cost, including contingency <small>Price it room by room and add at least 10% contingency.</small> <span class="money"><input id="refurb" type="number" inputmode="decimal" min="0" step="500" value="34870"></span></label>
+      <label>Holding period (months) <small>Buying to selling, not just the build.</small> <input id="months" type="number" inputmode="numeric" min="0" value="6"></label>
+      <label>Holding costs per month <small>Council tax, insurance, utilities</small> <span class="money"><input id="holdPm" type="number" inputmode="decimal" min="0" value="300"></span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Finance</legend>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="finance" value="cash"> Cash</label>
+        <label><input type="radio" name="finance" value="bridge" checked> Bridging loan</label>
+      </div>
+      <div id="bridgeFields">
+        <label>Loan to value <small>% of the purchase price</small> <span class="pct"><input id="ltv" type="number" inputmode="decimal" min="0" max="100" step="1" value="75"></span></label>
+        <label>Arrangement fee <small>% of the loan, added to the loan</small> <span class="pct"><input id="feePct" type="number" inputmode="decimal" min="0" step="0.1" value="2"></span></label>
+        <label>Monthly interest rate <small>Charged on loan + fee for the months held</small> <span class="pct"><input id="rate" type="number" inputmode="decimal" min="0" step="0.01" value="0.58"></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>The sale</legend>
+      <label>Sale price after works <small>Use the lower end of real sold prices for renovated homes nearby.</small> <span class="money"><input id="sale" type="number" inputmode="decimal" min="0" step="500" value="415000"></span></label>
+      <label>Estate agent fee <small>% of sale price, before VAT</small> <span class="pct"><input id="agentPct" type="number" inputmode="decimal" min="0" step="0.1" value="1"></span></label>
+      <label class="check"><input id="agentVat" type="checkbox" checked> Add VAT (20%) to agent fee</label>
+      <label>Legal fees (sale) <span class="money"><input id="sellLegal" type="number" inputmode="decimal" min="0" value="2030"></span></label>
+      <label>Target profit <small>% of sale price, for the maximum offer</small> <span class="pct"><input id="targetPct" type="number" inputmode="decimal" min="0" step="1" value="15"></span></label>
+    </fieldset>
+  </form>
+
+  <section class="results" aria-live="polite">
+    <div class="hero" id="profitCard">
+      <div class="k" id="profitLabel">Profit before tax</div>
+      <div class="v" id="profit">–</div>
+      <div class="sm" id="roc"></div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="k">Stamp duty</div><div class="v" id="sdlt">–</div></div>
+      <div class="card"><div class="k">Your cash in</div><div class="v" id="cash">–</div></div>
+      <div class="card"><div class="k">Profit as % of sale</div><div class="v" id="margin">–</div></div>
+      <div class="card"><div class="k">Break-even sale price</div><div class="v" id="be">–</div></div>
+      <div class="card"><div class="k">Total cost</div><div class="v" id="total">–</div></div>
+      <div class="card"><div class="k">70% rule check <small>(70% × sale − works)</small></div><div class="v" id="rule70">–</div></div>
+      <div class="card wide"><div class="k">Maximum offer for <span id="targetLabel">15%</span> profit (full-cost check)</div><div class="v gold" id="maxOffer">–</div></div>
+    </div>
+    <ul id="warnings" class="warn"></ul>
+
+    <h2>Cost breakdown</h2>
+    <table id="breakdown"><tbody></tbody></table>
+    <button type="button" id="reset" class="link">Reset to the guide's Example A (illustrative)</button>
+
+    <details class="tax">
+      <summary>Tax – not included in the figures above</summary>
+      <p><b>Buying and selling regularly to make a profit</b> is usually treated by HMRC as a trade: the profit is taxed as income (Income Tax and National Insurance), not Capital Gains Tax.</p>
+      <p><b>Capital Gains Tax</b> (an investment you sell, not a trade): 18% for basic-rate and 24% for higher-rate taxpayers on residential property, after the £3,000 annual exempt amount. A genuine main home may qualify for Private Residence Relief.</p>
+      <p><b>Through a limited company:</b> Corporation Tax is 19% on profits up to £50,000 and 25% over £250,000, with marginal relief in between. Companies pay the 5% stamp duty surcharge, and 17% on most homes over £500,000.</p>
+      <p>Rates as published on gov.uk for 2026/27. Get advice from an accountant before you buy.</p>
+    </details>
+
+    <p class="disclaimer"><b>Disclaimer:</b> This calculator gives estimates for illustration only. It is not financial, tax, legal or investment advice, and it can't account for every cost or circumstance. Property prices can fall, and works can cost more and take longer than planned. Stamp duty uses the England &amp; Northern Ireland residential rates (<a href="https://www.gov.uk/stamp-duty-land-tax/residential-property-rates" target="_blank" rel="noopener">gov.uk</a>); Scotland and Wales have different taxes. Check every figure with your own solicitor, lender, accountant and builder before you commit.</p>
+    <p class="cta"><b>Get the full guide:</b> <a href="#" id="guideLink">[guide link]</a> – <i>Don't Lose Money on Your Renovation: The UK Renovation &amp; Flip Reality Check, 2026 Edition</i>.</p>
+  </section>
+</main>
+<a href="#profitCard" id="mini" class="mini"><span id="miniLabel">Profit</span> <b id="miniProfit">–</b><span class="go">See results ↓</span></a>
+<footer>The Renovation Reality Check – Deal Calculator · Free to use · No tracking, no cookies, no data collected</footer>
+
+<script>
+(function () {
+  'use strict';
+  // England & NI residential SDLT bands (gov.uk). Same bands as the guide.
+  var BANDS = [[125000, 0], [250000, 0.02], [925000, 0.05], [1500000, 0.10], [Infinity, 0.12]];
+  var FTB = [[300000, 0], [500000, 0.05]];
+  function bandTax(p, bands, extra) {
+    var t = 0, lo = 0;
+    for (var i = 0; i < bands.length && p > lo; i++) { t += (Math.min(p, bands[i][0]) - lo) * (bands[i][1] + extra); lo = bands[i][0]; }
+    return t;
+  }
+  function sdlt(p, type) {
+    p = Math.max(0, p);
+    if (type === 'ftb' && p <= 500000) return Math.round(bandTax(p, FTB, 0));
+    // Companies buying a home over £500,000 usually pay a flat 17% (some reliefs apply).
+    if (type === 'company' && p > 500000) return Math.round(p * 0.17);
+    var extra = ((type === 'additional' || type === 'company') && p >= 40000) ? 0.05 : 0;
+    return Math.round(bandTax(p, BANDS, extra));
+  }
+  // Same method as the guide's worked examples.
+  function run(o, price) {
+    var bridge = o.finance === 'bridge';
+    var adv = bridge ? Math.round(price * o.ltv / 100) : 0;
+    var fee = Math.round(adv * o.feePct / 100);
+    var interest = Math.round((adv + fee) * o.rate / 100 * o.months);
+    var sd = sdlt(price, o.buyerType);
+    var hold = o.holdPm * o.months;
+    var ar = o.agentPct / 100 * (o.agentVat ? 1.2 : 1);
+    var agent = Math.round(o.sale * ar);
+    var selling = agent + o.sellLegal;
+    var cash = price - adv + sd + o.purchaseLegal + o.buyFee + o.refurb + hold;
+    var exSell = price + sd + o.purchaseLegal + o.buyFee + o.refurb + hold + fee + interest;
+    var total = exSell + selling;
+    return { price: price, adv: adv, fee: fee, interest: interest, sdlt: sd, hold: hold, agent: agent, selling: selling,
+      cash: cash, total: total, profit: o.sale - total, be: ar < 1 ? (exSell + o.sellLegal) / (1 - ar) : Infinity };
+  }
+  function maxOffer(o) {
+    var target = o.targetPct / 100 * o.sale, lo = 0, hi = Math.max(o.sale, 1);
+    if (run(o, 0).profit < target) return null;
+    for (var i = 0; i < 100; i++) { var m = (lo + hi) / 2; if (run(o, Math.round(m)).profit >= target) lo = m; else hi = m; }
+    return Math.floor(lo / 500) * 500;
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+  var fmt = function (n) { return n === null || !isFinite(n) ? '–' : (n < 0 ? '−' : '') + gbp.format(Math.abs(Math.round(n))); };
+  var pc = function (x) { return isFinite(x) ? (x * 100).toFixed(1) + '%' : '–'; };
+  var NUMS = ['purchasePrice', 'purchaseLegal', 'buyFee', 'refurb', 'months', 'holdPm', 'ltv', 'feePct', 'rate', 'sale', 'agentPct', 'sellLegal', 'targetPct'];
+  var DEFAULTS = {};
+  NUMS.forEach(function (k) { DEFAULTS[k] = $(k).value; });
+
+  function read() {
+    var o = {};
+    NUMS.forEach(function (k) { var v = parseFloat($(k).value); o[k] = isFinite(v) && v > 0 ? v : 0; });
+    o.buyerType = $('buyerType').value;
+    o.agentVat = $('agentVat').checked;
+    o.finance = document.querySelector('input[name=finance]:checked').value;
+    return o;
+  }
+
+  function render() {
+    var o = read();
+    $('bridgeFields').hidden = o.finance !== 'bridge';
+    var r = run(o, o.purchasePrice), loss = r.profit < 0;
+    $('profitCard').classList.toggle('loss', loss);
+    $('profitLabel').textContent = loss ? 'Loss before tax' : 'Profit before tax';
+    $('profit').textContent = fmt(r.profit);
+    $('roc').textContent = r.cash > 0 ? 'Return on your cash: ' + pc(r.profit / r.cash) : '';
+    $('mini').classList.toggle('loss', loss);
+    $('miniLabel').textContent = loss ? 'Loss' : 'Profit';
+    $('miniProfit').textContent = fmt(r.profit);
+    $('sdlt').textContent = fmt(r.sdlt);
+    $('cash').textContent = fmt(r.cash);
+    $('margin').textContent = o.sale > 0 ? pc(r.profit / o.sale) : '–';
+    $('be').textContent = fmt(r.be);
+    $('total').textContent = fmt(r.total);
+    $('rule70').textContent = fmt(0.7 * o.sale - o.refurb);
+    $('targetLabel').textContent = o.targetPct + '%';
+    var mo = maxOffer(o);
+    $('maxOffer').textContent = mo === null ? 'Not achievable' : fmt(mo);
+
+    var rows = [
+      ['head', 'Purchase price', r.price],
+      ['', 'Stamp duty', r.sdlt],
+      ['', 'Legal fees & survey', o.purchaseLegal],
+      ['', "Auction / buyer's fees", o.buyFee],
+      ['', 'Renovation (incl. contingency)', o.refurb],
+      ['', 'Holding costs (' + o.months + ' months)', r.hold]
+    ];
+    if (o.finance === 'bridge') {
+      rows.push(['', 'Bridging arrangement fee', r.fee]);
+      rows.push(['', 'Bridging interest (' + o.months + ' months)', r.interest]);
+    }
+    rows.push(['', 'Estate agent fee', r.agent], ['', 'Legal fees (sale)', o.sellLegal],
+      ['head', 'Total cost', r.total], ['head', 'Sale price', o.sale],
+      ['total' + (loss ? ' loss' : ''), loss ? 'Loss before tax' : 'Profit before tax', r.profit]);
+    if (o.finance === 'bridge') rows.push(['sub', 'Loan ' + fmt(r.adv) + ' + fee + interest repaid from the sale', r.adv + r.fee + r.interest]);
+    var tb = $('breakdown').tBodies[0]; tb.innerHTML = '';
+    rows.forEach(function (x) {
+      var tr = document.createElement('tr'); tr.className = x[0];
+      var a = document.createElement('td'), b = document.createElement('td');
+      a.textContent = x[1]; b.className = 'r'; b.textContent = fmt(x[2]);
+      tr.appendChild(a); tr.appendChild(b); tb.appendChild(tr);
+    });
+
+    var w = [];
+    if (mo !== null && o.purchasePrice > mo) w.push('The price is above the maximum offer for your target profit.');
+    if (o.purchasePrice > 0.7 * o.sale - o.refurb) w.push('The price is above the 70% rule check. Use the lower of the two limits.');
+    if (o.buyerType === 'ftb' && o.purchasePrice > 500000) w.push('Over £500,000, first-time buyer relief does not apply. Standard rates used.');
+    if (o.buyerType === 'main' || o.buyerType === 'ftb') w.push('Most flips are bought as an additional property and pay the 5% surcharge. Check which rates apply to you.');
+    var ul = $('warnings'); ul.innerHTML = '';
+    w.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  }
+
+  $('reset').addEventListener('click', function () {
+    NUMS.forEach(function (k) { $(k).value = DEFAULTS[k]; });
+    $('buyerType').value = 'additional'; $('agentVat').checked = true;
+    document.querySelector('input[name=finance][value=bridge]').checked = true;
+    render();
+  });
+  $('f').addEventListener('input', render);
+  $('f').addEventListener('change', render);
+  render();
+})();
+</script>
+</body>
+</html>
