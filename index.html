@@ -120,6 +120,8 @@ button.link { margin-top:10px; background:none; border:1px solid var(--gold); co
         <label>Loan to value <small>% of the purchase price</small> <span class="pct"><input id="ltv" type="number" inputmode="decimal" min="0" max="100" step="1" value="75"></span></label>
         <label>Arrangement fee <small>% of the loan, added to the loan</small> <span class="pct"><input id="feePct" type="number" inputmode="decimal" min="0" step="0.1" value="2"></span></label>
         <label>Monthly interest rate <small>Charged on loan + fee for the months held</small> <span class="pct"><input id="rate" type="number" inputmode="decimal" min="0" step="0.01" value="0.58"></span></label>
+        <label>Months over loan term <input id="overrunMonths" type="number" inputmode="numeric" min="0" step="1" value="0"></label>
+        <label>Extension fee % <small>of the loan balance at term end</small> <span class="pct"><input id="extensionFeePct" type="number" inputmode="decimal" min="0" step="0.1" value="0"></span></label>
       </div>
     </fieldset>
 
@@ -162,7 +164,7 @@ button.link { margin-top:10px; background:none; border:1px solid var(--gold); co
       <p>Rates as published on gov.uk for 2026/27. Get advice from an accountant before you buy.</p>
     </details>
 
-    <p class="disclaimer"><b>Disclaimer:</b> This calculator gives estimates for illustration only. It is not financial, tax, legal or investment advice, and it can't account for every cost or circumstance. Property prices can fall, and works can cost more and take longer than planned. Stamp duty uses the England &amp; Northern Ireland residential rates (<a href="https://www.gov.uk/stamp-duty-land-tax/residential-property-rates" target="_blank" rel="noopener">gov.uk</a>); Scotland and Wales have different taxes. Check every figure with your own solicitor, lender, accountant and builder before you commit.</p>
+    <p class="disclaimer"><b>Disclaimer:</b> This calculator gives estimates for illustration only. It is not financial, tax, legal or investment advice, and it can't account for every cost or circumstance. Property prices can fall, and works can cost more and take longer than planned. Stamp duty uses the England &amp; Northern Ireland residential rates (<a href="https://www.gov.uk/stamp-duty-land-tax/residential-property-rates" target="_blank" rel="noopener">gov.uk</a>); Scotland and Wales have different taxes. Months over the loan term accrue further interest, compounded monthly, on the loan plus arrangement fee and interest already charged, after any extension fee is added. Unused-interest credit does not apply to those months. Check every figure with your own solicitor, lender, accountant and builder before you commit.</p>
     <p class="cta"><b>Get the full guide:</b> <a href="https://renoreality.gumroad.com/l/uapiqo" id="guideLink" target="_blank" rel="noopener"><i>The Renovation Reality Check – 2026 Edition</i></a>, £19 PDF with real 2026 costs and three worked deals.</p>
   </section>
 </main>
@@ -194,15 +196,23 @@ button.link { margin-top:10px; background:none; border:1px solid var(--gold); co
     var adv = bridge ? Math.round(price * o.ltv / 100) : 0;
     var fee = Math.round(adv * o.feePct / 100);
     var interest = Math.round((adv + fee) * o.rate / 100 * o.months);
+    var overM = 0, extFee = 0, overInt = 0;
+    if (bridge && adv > 0) {
+      overM = Math.max(0, Math.floor(+o.overrunMonths || 0));
+      var extPct = Math.max(0, +o.extensionFeePct || 0);
+      var termBal = adv + fee + interest;
+      extFee = Math.round(termBal * extPct / 100);
+      overInt = Math.round((termBal + extFee) * (Math.pow(1 + o.rate / 100, overM) - 1));
+    }
     var sd = sdlt(price, o.buyerType);
     var hold = o.holdPm * o.months;
     var ar = o.agentPct / 100 * (o.agentVat ? 1.2 : 1);
     var agent = Math.round(o.sale * ar);
     var selling = agent + o.sellLegal;
     var cash = price - adv + sd + o.purchaseLegal + o.buyFee + o.refurb + hold;
-    var exSell = price + sd + o.purchaseLegal + o.buyFee + o.refurb + hold + fee + interest;
+    var exSell = price + sd + o.purchaseLegal + o.buyFee + o.refurb + hold + fee + interest + extFee + overInt;
     var total = exSell + selling;
-    return { price: price, adv: adv, fee: fee, interest: interest, sdlt: sd, hold: hold, agent: agent, selling: selling,
+    return { price: price, adv: adv, fee: fee, interest: interest, extFee: extFee, overInt: overInt, sdlt: sd, hold: hold, agent: agent, selling: selling,
       cash: cash, total: total, profit: o.sale - total, be: ar < 1 ? (exSell + o.sellLegal) / (1 - ar) : Infinity };
   }
   function maxOffer(o) {
@@ -216,7 +226,7 @@ button.link { margin-top:10px; background:none; border:1px solid var(--gold); co
   var gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
   var fmt = function (n) { return n === null || !isFinite(n) ? '–' : (n < 0 ? '−' : '') + gbp.format(Math.abs(Math.round(n))); };
   var pc = function (x) { return isFinite(x) ? (x * 100).toFixed(1) + '%' : '–'; };
-  var NUMS = ['purchasePrice', 'purchaseLegal', 'buyFee', 'refurb', 'months', 'holdPm', 'ltv', 'feePct', 'rate', 'sale', 'agentPct', 'sellLegal', 'targetPct'];
+  var NUMS = ['purchasePrice', 'purchaseLegal', 'buyFee', 'refurb', 'months', 'holdPm', 'ltv', 'feePct', 'rate', 'overrunMonths', 'extensionFeePct', 'sale', 'agentPct', 'sellLegal', 'targetPct'];
   var DEFAULTS = {};
   NUMS.forEach(function (k) { DEFAULTS[k] = $(k).value; });
 
@@ -261,11 +271,13 @@ button.link { margin-top:10px; background:none; border:1px solid var(--gold); co
     if (o.finance === 'bridge') {
       rows.push(['', 'Bridging arrangement fee', r.fee]);
       rows.push(['', 'Bridging interest (' + o.months + ' months)', r.interest]);
+      if (r.extFee) rows.push(['', 'Extension fee', r.extFee]);
+      if (r.overInt) rows.push(['', 'Overrun interest', r.overInt]);
     }
     rows.push(['', 'Estate agent fee', r.agent], ['', 'Legal fees (sale)', o.sellLegal],
       ['head', 'Total cost', r.total], ['head', 'Sale price', o.sale],
       ['total' + (loss ? ' loss' : ''), loss ? 'Loss before tax' : 'Profit before tax', r.profit]);
-    if (o.finance === 'bridge') rows.push(['sub', 'Loan ' + fmt(r.adv) + ' + fee + interest repaid from the sale', r.adv + r.fee + r.interest]);
+    if (o.finance === 'bridge') rows.push(['sub', 'Loan ' + fmt(r.adv) + ' + fee + interest repaid from the sale', r.adv + r.fee + r.interest + r.extFee + r.overInt]);
     var tb = $('breakdown').tBodies[0]; tb.innerHTML = '';
     rows.forEach(function (x) {
       var tr = document.createElement('tr'); tr.className = x[0];
