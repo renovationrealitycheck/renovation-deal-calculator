@@ -77,6 +77,12 @@ body { padding-bottom:64px; }
 button.link { margin-top:10px; background:none; border:1px solid var(--gold); color:var(--gold); padding:9px 12px; border-radius:8px; font-size:.88rem; cursor:pointer; width:100%; }
 [hidden] { display:none !important; }
 .card .k small{font-size:.7rem}
+.getguide { display:block; margin:16px 0 4px; padding:16px; border:1px solid var(--gold); border-radius:14px; background:linear-gradient(135deg,#1b1708,#0f0f0f); text-align:center; }
+.getguide .t { color:var(--gold2); font-weight:700; font-size:1.05rem; margin:0 0 4px; }
+.getguide .d { color:var(--mute); font-size:.88rem; margin:0 0 12px; }
+.getguide a.btn { display:block; background:var(--gold); color:#111; font-weight:800; text-decoration:none; padding:14px 16px; border-radius:10px; font-size:1rem; }
+.getguide a.btn:hover, .getguide a.btn:focus { background:var(--gold2); }
+.getguide .n { color:var(--mute); font-size:.75rem; margin:10px 0 0; }
 </style>
 </head>
 <body>
@@ -151,6 +157,12 @@ button.link { margin-top:10px; background:none; border:1px solid var(--gold); co
       <div class="card wide"><div class="k">Maximum offer for <span id="targetLabel">15%</span> profit (full-cost check)</div><div class="v gold" id="maxOffer">–</div></div>
     </div>
     <ul id="warnings" class="warn"></ul>
+    <div class="getguide" id="getGuide">
+      <p class="t">Want the full checklist and worked deals?</p>
+      <p class="d">Real 2026 costs, three worked deals and the hidden costs that eat profit.</p>
+      <a class="btn" href="https://renoreality.gumroad.com/l/uapiqo" target="_blank" rel="noopener">Get the guide (£19)</a>
+      <p class="n">One-off PDF. General information only. Not financial advice.</p>
+    </div>
 
     <h2>Cost breakdown</h2>
     <table id="breakdown"><tbody></tbody></table>
